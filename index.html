@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#172b2a" />
+    <meta name="description" content="重量と回数を、シンプルに。自分のためのトレーニング記録。" />
+    <title>SETNOTE | トレーニング記録</title>
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="./"
+          ><span class="brand-icon" aria-hidden="true">S<span></span></span
+          ><span>SETNOTE<small>TRAINING JOURNAL</small></span></a
+        >
+        <p class="side-caption">YOUR PERSONAL PROGRESS</p>
+        <nav aria-label="メインメニュー">
+          <button class="nav-button active" data-view="record" aria-current="page">
+            <span aria-hidden="true">＋</span>トレーニングを記録
+          </button>
+          <button class="nav-button" data-view="history">
+            <span aria-hidden="true">▤</span>これまでの記録
+          </button>
+          <button class="nav-button" data-view="summary">
+            <span aria-hidden="true">▦</span>3か月サマリー
+          </button>
+          <button class="nav-button" data-view="data">
+            <span aria-hidden="true">⇅</span>データ管理
+          </button>
+        </nav>
+        <div class="side-note">
+          <span class="status-dot"></span>あなたの端末に保存
+          <p>記録は外部に送信しません。<br />ときどきバックアップを。</p>
+        </div>
+        <div class="side-footer">ONE SET AT A TIME.</div>
+      </aside>
+
+      <main>
+        <div id="catalog-notice" class="catalog-warning" role="status" hidden></div>
+        <div id="startup-error" class="alert" role="alert" hidden></div>
+        <section id="record-view" class="view">
+          <header class="page-heading">
+            <div>
+              <p class="eyebrow">LET’S GET STRONGER</p>
+              <h1>今日の積み重ねを、記録に。</h1>
+              <p class="subtitle">前回の自分を見ながら、次の1セットへ。</p>
+            </div>
+            <span class="version-tag">PERSONAL JOURNAL</span>
+          </header>
+          <div class="stats" aria-label="記録全体の概要">
+            <div>
+              <span>今月のトレーニング</span><strong id="month-count">0<small>日</small></strong>
+            </div>
+            <div>
+              <span>累計セット数</span><strong id="total-count">0<small>セット</small></strong>
+            </div>
+            <div>
+              <span>直近のトレーニング</span><strong id="last-date" class="date-stat">—</strong>
+            </div>
+          </div>
+          <div class="record-grid">
+            <article class="card daily-overview">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">DAILY OVERVIEW</p>
+                  <h2>その日の種目一覧</h2>
+                </div>
+                <div class="overview-tools">
+                  <label
+                    >表示する日付<input
+                      id="overview-date"
+                      type="date"
+                      min="1900-01-01"
+                      max="2199-12-31" /></label
+                  ><button id="export-day" class="secondary-button" disabled>一覧をPNG保存</button>
+                </div>
+              </div>
+              <p class="table-help">
+                その日に行った種目を1行ずつ表示します。前回は、表示日より前に同じ種目を行った直近の日です。基準は種目共通の現在値です。
+              </p>
+              <div
+                id="daily-table"
+                class="table-scroll"
+                tabindex="0"
+                role="region"
+                aria-label="その日の種目一覧。横にスクロールできます"
+              ></div>
+              <div id="day-image-pages" class="image-pages"></div>
+            </article>
+            <article class="card input-card">
+              <div class="section-heading">
+                <h2>トレーニングを記録</h2>
+                <span class="step-label">01 / RECORD</span>
+              </div>
+              <form id="record-form">
+                <div class="field-row">
+                  <label>日付<input id="date" type="date" required /></label
+                  ><label
+                    >種目<input
+                      id="exercise"
+                      list="exercises"
+                      value="ベンチプレス"
+                      maxlength="60"
+                      required
+                      autocomplete="off" /><datalist id="exercises"></datalist
+                  ></label>
+                </div>
+                <p class="field-help">種目名は選択するほか、自由に入力できます。</p>
+                <div class="performance-inputs">
+                  <label
+                    >重量 <span>kg</span
+                    ><input
+                      id="weight"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="2000"
+                      step="0.01"
+                      placeholder="60"
+                      required
+                  /></label>
+                  <span class="multiply" aria-hidden="true">×</span>
+                  <label
+                    >回数 <span>回</span
+                    ><input
+                      id="reps"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      max="9999"
+                      step="1"
+                      placeholder="8"
+                      required
+                  /></label>
+                </div>
+                <label class="memo-label"
+                  >セットのメモ <span class="optional">任意</span
+                  ><input id="note" maxlength="200" placeholder="フォームや余力など、ひとこと"
+                /></label>
+                <div class="form-actions">
+                  <button id="save-button" type="submit" class="primary-button" disabled>
+                    ＋ このセットを記録</button
+                  ><button id="cancel-edit" type="button" class="text-button" hidden>
+                    編集をやめる
+                  </button>
+                </div>
+                <p class="field-help">0 kgも記録できます。自重種目ではメモも活用してください。</p>
+              </form>
+            </article>
+            <article class="card previous-card">
+              <div class="section-heading">
+                <h2>前回の記録</h2>
+                <span class="step-label">02 / LOOK BACK</span>
+              </div>
+              <div id="previous-content"></div>
+            </article>
+            <article class="card today-card">
+              <div class="section-heading">
+                <h2 id="selected-date-title">選択日の記録</h2>
+                <span id="day-set-count" class="pill">0 セット</span>
+              </div>
+              <div id="today-content"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="history-view" class="view" hidden>
+          <header class="page-heading">
+            <div>
+              <p class="eyebrow">YOUR TRAINING ARCHIVE</p>
+              <h1>これまでの記録</h1>
+              <p class="subtitle">積み重ねたセットを、いつでも振り返る。</p>
+            </div>
+          </header>
+          <div class="card">
+            <div class="filter-row">
+              <label
+                >種目<select id="history-exercise">
+                  <option value="">すべての種目</option>
+                </select></label
+              ><label>月<input id="history-month" type="month" /></label
+              ><button id="reset-filter" class="secondary-button">条件をクリア</button>
+            </div>
+            <p id="history-summary" class="field-help"></p>
+            <div id="history-content"></div>
+            <button id="more-history" class="secondary-button" hidden>さらに表示</button>
+          </div>
+        </section>
+
+        <section id="data-view" class="view" hidden>
+          <header class="page-heading">
+            <div>
+              <p class="eyebrow">KEEP YOUR PROGRESS SAFE</p>
+              <h1>データ管理</h1>
+              <p class="subtitle">大切な記録を、手元に残す。</p>
+            </div>
+          </header>
+          <div class="data-grid">
+            <article class="card catalog-card">
+              <div class="section-heading">
+                <h2>種目一覧ファイル</h2>
+                <span id="catalog-count" class="pill">0 種目</span>
+              </div>
+              <p>
+                同じフォルダの
+                <code>exercises.json</code>
+                を起動時に読み込みます。手動で選んだファイルは、次回以降も端末内の保存内容を使います。
+              </p>
+              <p id="catalog-status" class="catalog-status" role="status">
+                種目一覧を読み込んでいます…
+              </p>
+              <div class="catalog-actions">
+                <label class="file-label secondary-button"
+                  >種目JSONを選択<input
+                    id="import-exercises"
+                    type="file"
+                    accept=".json,application/json"
+                    disabled /></label
+                ><button id="reload-exercises" class="secondary-button" disabled>
+                  標準ファイルを読み直す</button
+                ><button id="export-exercises" class="secondary-button" disabled>
+                  種目JSONを書き出す
+                </button>
+              </div>
+              <p class="field-help">
+                種目名を変更するときはIDをそのままにしてください。画面で編集した基準が優先されます。一覧から削除しても過去の記録は残ります。
+              </p>
+              <details>
+                <summary>読み込み済みの一覧と基準</summary>
+                <div
+                  id="catalog-content"
+                  class="table-scroll"
+                  tabindex="0"
+                  role="region"
+                  aria-label="読み込み済みの種目一覧"
+                ></div>
+              </details>
+            </article>
+            <article class="card">
+              <span class="data-symbol" aria-hidden="true">↓</span>
+              <h2>バックアップを保存</h2>
+              <p>
+                全記録と種目ごとの基準をJSONファイルに書き出します。OneDriveやGoogleドライブなどにも保管できます。
+              </p>
+              <button id="export-json" class="primary-button" disabled>JSONを書き出す</button>
+              <p id="backup-date" class="field-help"></p>
+            </article>
+            <article class="card">
+              <span class="data-symbol" aria-hidden="true">↑</span>
+              <h2>バックアップを読み込む</h2>
+              <p>
+                このアプリで書き出したJSONを追加します。同じID・同じ内容の記録は重複しません。基準も復元できます。競合する内容は確認してから反映します。
+              </p>
+              <label class="file-label secondary-button"
+                >JSONを選択<input
+                  id="import-json"
+                  type="file"
+                  accept=".json,application/json"
+                  disabled
+              /></label>
+            </article>
+            <article class="card">
+              <span class="data-symbol" aria-hidden="true">▦</span>
+              <h2>Excelで振り返る</h2>
+              <p>
+                全記録をCSV形式で出力します。編集や集計に使えます。復元用にはJSONをご利用ください。
+              </p>
+              <button id="export-csv" class="secondary-button" disabled>CSVを書き出す</button>
+            </article>
+            <article class="card storage-note">
+              <h2>保存について</h2>
+              <p>
+                記録は、このブラウザのこのサイト専用領域に保存されます。PCや別のスマホとは自動同期されません。
+              </p>
+              <p>
+                ブラウザのデータ削除や端末の故障に備え、定期的にJSONを書き出してください。シークレットモードでの利用は避けてください。
+              </p>
+              <p>
+                PWAとしてインストールしても同じ保存領域を使います。バックアップの読み込みは記録の追加・更新です。削除した記録を含む古いバックアップを読み込むと、その記録も戻ります。
+              </p>
+            </article>
+          </div>
+        </section>
+        <section id="summary-view" class="view" hidden>
+          <header class="page-heading">
+            <div>
+              <p class="eyebrow">THREE MONTHS OF PROGRESS</p>
+              <h1>3か月サマリー</h1>
+              <p class="subtitle">3か月の積み重ねと、その前の3か月からの変化。</p>
+            </div>
+            <button id="export-summary" class="primary-button" disabled>サマリーをPNG保存</button>
+          </header>
+          <div class="card period-card">
+            <div class="period-toolbar">
+              <button id="previous-period" class="secondary-button" aria-label="3か月前の期間">
+                ←</button
+              ><label
+                >開始月<input
+                  id="summary-start"
+                  type="month"
+                  min="1900-01"
+                  max="2199-10"
+                  required /></label
+              ><span id="summary-period" class="period-label"></span
+              ><button id="next-period" class="secondary-button" aria-label="3か月後の期間">
+                →
+              </button>
+            </div>
+            <p id="comparison-period" class="table-help"></p>
+          </div>
+          <div id="summary-stats" class="stats summary-stats" aria-label="3か月の集計"></div>
+          <div class="summary-layout">
+            <article class="card">
+              <div class="section-heading">
+                <h2>月ごとのトレーニング</h2>
+                <span class="step-label">TRAINING DAYS</span>
+              </div>
+              <div id="monthly-content"></div>
+            </article>
+            <article class="card summary-guide">
+              <h2>集計の見方</h2>
+              <p>
+                最大重量は期間中の実測記録です。同じ重量が複数ある場合は、回数が最多のセットを併記します。推定1RMではありません。
+              </p>
+              <p>
+                差分は、直前の3か月の最大重量との差です。回数やフォーム、自重分は補正していません。
+              </p>
+              <p>基準は種目共通の現在値です。過去の基準の履歴は保持しません。</p>
+            </article>
+          </div>
+          <article class="card">
+            <div class="section-heading">
+              <h2>種目ごとのサマリー</h2>
+              <span id="summary-exercise-count" class="pill">0 種目</span>
+            </div>
+            <p class="table-help">
+              今期に実施した種目を表示します。前3か月に記録がない種目の差分は「—」になります。
+            </p>
+            <div
+              id="summary-table"
+              class="table-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="種目ごとの3か月サマリー。横にスクロールできます"
+            ></div>
+          </article>
+          <div id="summary-image-pages" class="image-pages"></div>
+        </section>
+        <footer class="main-footer">
+          <span>SETNOTE</span> 小さな積み重ねが、次の自分をつくる。
+        </footer>
+      </main>
+    </div>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

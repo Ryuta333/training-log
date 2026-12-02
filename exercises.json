@@ -1,0 +1,9 @@
+[
+  { "id": "bench_press", "name": "ベンチプレス", "baseline": "" },
+  { "id": "squat", "name": "スクワット", "baseline": "" },
+  { "id": "deadlift", "name": "デッドリフト", "baseline": "" },
+  { "id": "shoulder_press", "name": "ショルダープレス", "baseline": "" },
+  { "id": "lat_pulldown", "name": "ラットプルダウン", "baseline": "" },
+  { "id": "pull_up", "name": "懸垂", "baseline": "" },
+  { "id": "dumbbell_curl", "name": "ダンベルカール", "baseline": "" }
+]
